@@ -1,0 +1,31 @@
+name: Publicar no GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sed -i "s#'/logo.png'#'logo.png'#g; s#\"/logo.png\"#\"logo.png\"#g; s#'/som/#'som/#g" src/*.tsx
+      - run: npm install
+      - run: npx vite build --base=./
+        env:
+          VITE_SUPABASE_URL: https://itkkzkhrpgshtleqthnk.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_lUMhkuSIEgByzP6RBV399A_Rh_DqMfg
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
